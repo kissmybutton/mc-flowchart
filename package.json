@@ -1,6 +1,6 @@
 {
   "name": "@donkeyclip/motorcortex-flowchart",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "MotorCortex plugin for rendering Graphviz DOT flowcharts with animatable node entities, in-place SVG diffing, and timeline-aware incremental graph building",
   "main": "dist/bundle.cjs.js",
   "module": "dist/bundle.esm.js",
