@@ -18,7 +18,8 @@ export default class Attr extends Effect {
 
     const key = this.attributeKey;
     if (key === "opacity") {
-      return parseFloat(entity._originalOpacity ?? "1") || 1;
+      const v = parseFloat(entity._originalOpacity ?? "1");
+      return isNaN(v) ? 1 : v;
     }
     if (key === "glow") {
       return entity._glow ?? 0;

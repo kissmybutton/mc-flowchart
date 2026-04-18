@@ -21,6 +21,11 @@ const flowchartClipRules = {
     optional: true,
     items: { type: "string" },
   },
+  hiddenNodeIds: {
+    type: "array",
+    optional: true,
+    items: { type: "string" },
+  },
 };
 
 // ─── Plugin definition ────────────────────────────────────────────────────────

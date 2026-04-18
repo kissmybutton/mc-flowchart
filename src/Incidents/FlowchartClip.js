@@ -61,7 +61,11 @@ export default class FlowchartClip extends BrowserClip {
 
     if (this.attrs.dot && _viz) {
       this.addCustomEntity(
-        { dot: this.attrs.dot, nodeIds: this.attrs.nodeIds || [] },
+        {
+          dot: this.attrs.dot,
+          nodeIds: this.attrs.nodeIds || [],
+          hiddenNodeIds: this.attrs.hiddenNodeIds || [],
+        },
         "_initial",
         [],
         0,
@@ -237,13 +241,17 @@ export default class FlowchartClip extends BrowserClip {
 
   // ── Entity registration ─────────────────────────────────────────────────
 
-  _registerNodes(nodeIds) {
+  _registerNodes(nodeIds, hiddenNodeIds = []) {
+    const hiddenSet = new Set(hiddenNodeIds);
+
     for (const nodeId of nodeIds) {
       const nodeEl = this._findNodeElement(
         this._svgEl || this._wrapper,
         nodeId,
       );
       if (!nodeEl) continue;
+
+      const isHidden = hiddenSet.has(nodeId);
 
       if (this._entityMap[nodeId]) {
         this._entityMap[nodeId].svgElement = nodeEl;
@@ -252,12 +260,17 @@ export default class FlowchartClip extends BrowserClip {
           id: nodeId,
           svgElement: nodeEl,
           _originalFill: this._getNodeFill(nodeEl),
-          _originalOpacity: "1",
+          _originalOpacity: isHidden ? "0" : "1",
           _glow: 0,
           _isFlowchartEntity: true,
         };
         this._entityMap[nodeId] = entity;
         this.setCustomEntity(nodeId, entity, ["nodes"]);
+      }
+
+      // Apply initial hidden state
+      if (isHidden) {
+        nodeEl.style.opacity = "0";
       }
     }
   }
@@ -294,7 +307,10 @@ export default class FlowchartClip extends BrowserClip {
       }
 
       // Register node entities so addIncident can resolve selectors
-      this._registerNodes(definition.nodeIds || []);
+      this._registerNodes(
+        definition.nodeIds || [],
+        definition.hiddenNodeIds || [],
+      );
 
       const layer = {
         _isFlowchartLayer: true,
